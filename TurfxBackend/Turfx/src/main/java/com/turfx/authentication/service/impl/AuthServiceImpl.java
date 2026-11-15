@@ -221,7 +221,6 @@ public class AuthServiceImpl implements IAuthService
 	}
 	
 	//#2
-	
 	private void assertEmailAndMobileAvailable(String email, String mobileNumber)
 	{
 
