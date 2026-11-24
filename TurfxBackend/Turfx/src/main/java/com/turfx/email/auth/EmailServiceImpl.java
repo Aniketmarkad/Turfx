@@ -1,4 +1,4 @@
-package com.turfx.email;
+package com.turfx.email.auth;
 
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

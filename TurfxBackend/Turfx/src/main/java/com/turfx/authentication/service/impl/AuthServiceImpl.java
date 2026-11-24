@@ -20,7 +20,7 @@ import com.turfx.authentication.service.IAuthService;
 import com.turfx.authentication.service.IOtpService;
 import com.turfx.common.exception.DuplicateResourceException;
 import com.turfx.common.exception.ResourceNotFoundException;
-import com.turfx.email.IEmailService;
+import com.turfx.email.auth.IEmailService;
 import com.turfx.user.entity.User;
 import com.turfx.user.repository.UserRepository;
 

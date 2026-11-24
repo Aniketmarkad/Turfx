@@ -1,4 +1,4 @@
-package com.turfx.email;
+package com.turfx.email.auth;
 
 public interface IEmailService 
 {

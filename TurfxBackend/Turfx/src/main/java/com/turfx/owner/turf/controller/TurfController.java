@@ -1,0 +1,88 @@
+package com.turfx.owner.turf.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.turfx.owner.turf.dto.AddTurfRequest;
+import com.turfx.owner.turf.service.ITurfService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/owner/turfs")
+public class TurfController 
+{
+    private final ITurfService turfService;
+    
+    public TurfController(ITurfService turfService) 
+    {
+        this.turfService = turfService;
+     
+    }
+   
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> addTurf(
+
+            @Valid
+            @RequestPart("turf")
+            AddTurfRequest request,
+
+            @RequestParam
+            MultiValueMap<String, MultipartFile> fileParts) 
+    { 	
+        // 1. Get all general turf images
+        List<MultipartFile> turfImages =fileParts.get("turfImages");
+
+        // 2. Create Map for sport-specific images
+        Map<String, MultipartFile> sportImages = new HashMap<>();
+
+        // 3. Extract sport images from multipart parts
+        for (Map.Entry<String, List<MultipartFile>> entry: fileParts.entrySet()) 
+        {
+            String partName = entry.getKey();
+
+            if (partName.startsWith("sportImage_")) 
+            {
+                String sportName = partName.substring("sportImage_".length());
+
+                List<MultipartFile> uploadedFiles = entry.getValue();
+
+                if (uploadedFiles != null && !uploadedFiles.isEmpty()) 
+                {
+                    if (uploadedFiles.size() > 1) 
+                    {
+                        throw new IllegalArgumentException(
+                                "Only one image is allowed per sport: "+ sportName);
+                    }
+
+                    sportImages.put(
+                            sportName,
+                            uploadedFiles.get(0));
+                }
+            }
+        }
+
+        // 4. Pass data to service layer
+        turfService.addTurf(
+                request,
+                turfImages,
+                sportImages);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body("Turf added successfully");
+    }
+}
