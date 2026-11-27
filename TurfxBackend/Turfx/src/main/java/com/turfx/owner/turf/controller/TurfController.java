@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.turfx.owner.turf.dto.AddTurfRequest;
+import com.turfx.owner.turf.dto.OwnerTurfResponse;
 import com.turfx.owner.turf.service.ITurfService;
 
 import jakarta.validation.Valid;
@@ -35,7 +37,9 @@ public class TurfController
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> addTurf(
-
+    		
+    		@RequestParam Long ownerId,
+    		 
             @Valid
             @RequestPart("turf")
             AddTurfRequest request,
@@ -77,6 +81,7 @@ public class TurfController
 
         // 4. Pass data to service layer
         turfService.addTurf(
+        		ownerId,
                 request,
                 turfImages,
                 sportImages);
@@ -84,5 +89,17 @@ public class TurfController
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body("Turf added successfully");
+    }
+    
+//=========================================================================================================================//
+    
+    @GetMapping
+    public ResponseEntity<List<OwnerTurfResponse>> getOwnerTurfs(
+            @RequestParam Long ownerId) {
+
+        List<OwnerTurfResponse> turfs =
+                turfService.getOwnerTurfs(ownerId);
+
+        return ResponseEntity.ok(turfs);
     }
 }

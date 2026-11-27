@@ -8,6 +8,7 @@ import lombok.Data;
 public class LoginResponse {
 
     private String message;
+    private Long userId;
     private String fullName;
     private String role;
 }

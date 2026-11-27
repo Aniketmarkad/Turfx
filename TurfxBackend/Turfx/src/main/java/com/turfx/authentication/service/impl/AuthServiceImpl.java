@@ -173,6 +173,7 @@ public class AuthServiceImpl implements IAuthService
         // 3. Create structured login response
         return new LoginResponse(
                 "Login successful",
+                user.getId(),
                 user.getFullName(),
                 user.getRole().name()
         );

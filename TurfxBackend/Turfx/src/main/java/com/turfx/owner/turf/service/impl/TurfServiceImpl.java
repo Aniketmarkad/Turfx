@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.turfx.owner.turf.dto.AddTurfRequest;
+import com.turfx.owner.turf.dto.OwnerTurfResponse;
 import com.turfx.owner.turf.dto.TurfSportRequest;
 import com.turfx.owner.turf.entity.Turf;
 import com.turfx.owner.turf.entity.TurfImage;
@@ -21,6 +22,10 @@ import com.turfx.owner.turf.repository.TurfImageRepository;
 import com.turfx.owner.turf.repository.TurfRepository;
 import com.turfx.owner.turf.repository.TurfSportRepository;
 import com.turfx.owner.turf.service.ITurfService;
+import com.turfx.user.entity.User;
+import com.turfx.user.repository.UserRepository;
+
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TurfServiceImpl implements ITurfService
@@ -29,37 +34,48 @@ public class TurfServiceImpl implements ITurfService
     private final TurfRepository turfRepository;
     private final TurfImageRepository turfImageRepository;
     private final TurfSportRepository turfSportRepository;
+    private final UserRepository userRepository;
 
     public TurfServiceImpl(
             TurfRepository turfRepository,
             TurfImageRepository turfImageRepository,
-            TurfSportRepository turfSportRepository) 
+            TurfSportRepository turfSportRepository,
+            UserRepository userRepository
+            ) 
     {
 
         this.turfRepository = turfRepository;
         this.turfImageRepository = turfImageRepository;
         this.turfSportRepository = turfSportRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional
     public void addTurf(
+    		Long ownerId,
             AddTurfRequest request,
             List<MultipartFile> turfImages,
             Map<String, MultipartFile> sportImages) 
     {
-
-        // 1. Save Turf details
+    	
+    	// 1. Find Owner
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Owner not found"));
+        
+        // 2. Save Turf details
         Turf turf = new Turf();
 
         turf.setTurfName(request.getTurfName());
         turf.setLocation(request.getLocation());
         turf.setAddress(request.getAddress());
         turf.setTiming(request.getTiming());
+        turf.setOwner(owner);
 
         Turf savedTurf = turfRepository.save(turf);
 
-        // 2. Save general Turf images
+        // 3. Save general Turf images
         List<TurfImage> imageList = new ArrayList<>();
 
         if (turfImages != null) 
@@ -92,7 +108,7 @@ public class TurfServiceImpl implements ITurfService
 
         turfImageRepository.saveAll(imageList);
 
-        // 3. Save sports and their images
+        // 4. Save sports and their images
         List<TurfSport> sportList = new ArrayList<>();
 
         for (TurfSportRequest sportRequest : request.getSports()) 
@@ -174,4 +190,42 @@ public class TurfServiceImpl implements ITurfService
             return inputStream.readAllBytes();
         }
     }
+    
+//=======================================================================================================//
+
+
+@Override
+	public List<OwnerTurfResponse> getOwnerTurfs(Long ownerId) 
+	{
+	
+	    // 1. Get all turfs belonging to this owner
+	    List<Turf> turfs = turfRepository.findByOwner_Id(ownerId);
+	
+	    // 2. Create response list
+	    List<OwnerTurfResponse> responseList = new ArrayList<>();
+	
+	    // 3. Process each turf
+	    for (Turf turf : turfs) 
+	    {
+	
+	        // Get one image of this turf
+	        byte[] turfImage = turfImageRepository
+	                .findFirstByTurf_IdOrderByIdAsc(turf.getId())
+	                .map(TurfImage::getPhoto)
+	                .orElse(null);
+	
+	        // Create response object
+	        OwnerTurfResponse response = new OwnerTurfResponse(
+	                turf.getId(),
+	                turf.getTurfName(),
+	                turf.getLocation(),
+	                turfImage
+	        );
+	
+	        responseList.add(response);
+	    }
+	
+	    return responseList;
+	}
+
 }

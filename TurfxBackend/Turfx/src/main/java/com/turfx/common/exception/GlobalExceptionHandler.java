@@ -133,24 +133,6 @@ public class GlobalExceptionHandler
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
-
-   /* // 7. Unexpected errors
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGlobalException(
-            Exception ex,
-            HttpServletRequest request) 
-    {
-
-        ErrorResponse response = new ErrorResponse(
-                LocalDateTime.now(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
-                "Something went wrong. Please try again later.",
-                request.getRequestURI()
-        );
-
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
-    }*/
     
  // 7. Unexpected errors
     @ExceptionHandler(Exception.class)
@@ -158,9 +140,7 @@ public class GlobalExceptionHandler
             Exception ex,
             HttpServletRequest request)
     {
-        System.out.println("========== GLOBAL EXCEPTION ==========");
-        ex.printStackTrace();
-
+     
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
