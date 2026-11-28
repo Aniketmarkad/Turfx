@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,7 +36,7 @@ public class TurfController
     }
    
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> addTurf(
     		
     		@RequestParam Long ownerId,
@@ -93,7 +94,7 @@ public class TurfController
     
 //=========================================================================================================================//
     
-    @GetMapping
+    @GetMapping("/view")
     public ResponseEntity<List<OwnerTurfResponse>> getOwnerTurfs(
             @RequestParam Long ownerId) {
 
@@ -101,5 +102,21 @@ public class TurfController
                 turfService.getOwnerTurfs(ownerId);
 
         return ResponseEntity.ok(turfs);
+    }
+   
+//===========================================================================================================================//
+    
+    @GetMapping(
+            value = "/images/{imageId}",
+            produces = MediaType.IMAGE_JPEG_VALUE
+    )
+    public ResponseEntity<byte[]> getTurfImage(
+            @PathVariable Long imageId) 
+    {
+        byte[] image = turfService.getTurfImage(imageId);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(image);
     }
 }

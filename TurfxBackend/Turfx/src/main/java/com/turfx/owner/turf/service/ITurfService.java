@@ -19,4 +19,6 @@ public interface ITurfService
     );
     
     List<OwnerTurfResponse> getOwnerTurfs(Long ownerId);
+    
+    byte[] getTurfImage(Long imageId);
 }

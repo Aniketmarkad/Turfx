@@ -140,7 +140,12 @@ public class GlobalExceptionHandler
             Exception ex,
             HttpServletRequest request)
     {
-     
+    	
+    	 System.out.println("\n========== ACTUAL ERROR ==========");
+    	 ex.printStackTrace();
+    	  System.out.println("==================================\n");
+
+    
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),

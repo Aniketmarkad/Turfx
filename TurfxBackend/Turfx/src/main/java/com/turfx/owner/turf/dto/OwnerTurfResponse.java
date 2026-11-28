@@ -11,5 +11,5 @@ public class OwnerTurfResponse
     private Long turfId;
     private String turfName;
     private String location;
-    private byte[] turfImage;
+    private String turfImage;
 }

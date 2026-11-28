@@ -11,6 +11,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.turfx.owner.turf.dto.AddTurfRequest;
 import com.turfx.owner.turf.dto.OwnerTurfResponse;
@@ -208,24 +209,46 @@ public class TurfServiceImpl implements ITurfService
 	    for (Turf turf : turfs) 
 	    {
 	
-	        // Get one image of this turf
-	        byte[] turfImage = turfImageRepository
-	                .findFirstByTurf_IdOrderByIdAsc(turf.getId())
-	                .map(TurfImage::getPhoto)
-	                .orElse(null);
-	
+	    	TurfImage turfImage = turfImageRepository
+	    	        .findFirstByTurf_IdOrderByIdAsc(turf.getId())
+	    	        .orElse(null);
+
+	    	String imageUrl = null;
+
+	    	if (turfImage != null) 
+	    	{
+	    	    imageUrl = ServletUriComponentsBuilder
+	    	            .fromCurrentContextPath()
+	    	            .path("/api/owner/turfs/images/")
+	    	            .path(String.valueOf(turfImage.getId()))
+	    	            .toUriString();
+	    	}
+	    	
 	        // Create response object
 	        OwnerTurfResponse response = new OwnerTurfResponse(
 	                turf.getId(),
 	                turf.getTurfName(),
 	                turf.getLocation(),
-	                turfImage
+	                imageUrl
 	        );
 	
 	        responseList.add(response);
 	    }
 	
 	    return responseList;
+	}
+
+
+//====================================================================================//
+
+	@Override
+	public byte[] getTurfImage(Long imageId) 
+	{
+	    TurfImage image = turfImageRepository.findById(imageId)
+	            .orElseThrow(() ->
+	                    new EntityNotFoundException("Turf image not found"));
+	
+	    return image.getPhoto();
 	}
 
 }
