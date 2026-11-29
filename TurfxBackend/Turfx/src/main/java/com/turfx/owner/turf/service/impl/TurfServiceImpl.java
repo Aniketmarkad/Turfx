@@ -15,6 +15,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.turfx.owner.turf.dto.AddTurfRequest;
 import com.turfx.owner.turf.dto.OwnerTurfResponse;
+import com.turfx.owner.turf.dto.TurfDetailsResponse;
+import com.turfx.owner.turf.dto.TurfSportDetailsResponse;
 import com.turfx.owner.turf.dto.TurfSportRequest;
 import com.turfx.owner.turf.entity.Turf;
 import com.turfx.owner.turf.entity.TurfImage;
@@ -50,6 +52,10 @@ public class TurfServiceImpl implements ITurfService
         this.turfSportRepository = turfSportRepository;
         this.userRepository = userRepository;
     }
+
+//====================================================================================//
+//=============================== 1. ADD TURF ========================================//
+//====================================================================================//
 
     @Override
     @Transactional
@@ -192,8 +198,9 @@ public class TurfServiceImpl implements ITurfService
         }
     }
     
-//=======================================================================================================//
-
+//====================================================================================//
+//=========================== 2. VIEW ALL OWNER TURFS ================================//
+//====================================================================================//
 
 @Override
 	public List<OwnerTurfResponse> getOwnerTurfs(Long ownerId) 
@@ -238,9 +245,9 @@ public class TurfServiceImpl implements ITurfService
 	    return responseList;
 	}
 
-
 //====================================================================================//
-
+//=============================== 3. GET TURF IMAGE ==================================//
+//====================================================================================//
 	@Override
 	public byte[] getTurfImage(Long imageId) 
 	{
@@ -251,4 +258,86 @@ public class TurfServiceImpl implements ITurfService
 	    return image.getPhoto();
 	}
 
+//====================================================================================//
+//======================== 4. GET PARTICULAR TURF DETAILS ============================//
+//====================================================================================//
+
+	@Override
+	@Transactional(readOnly = true)
+	public TurfDetailsResponse getTurfDetails(Long ownerId, Long turfId)
+	{
+	    // 1. Find selected turf and verify owner
+	    Turf turf = turfRepository
+	            .findByIdAndOwner_Id(turfId, ownerId)
+	            .orElseThrow(() ->
+	                    new EntityNotFoundException("Turf not found"));
+
+	    // 2. Find all images belonging to selected turf
+	    List<TurfImage> turfImages =
+	            turfImageRepository.findByTurf_IdOrderByIdAsc(turfId);
+
+	    // 3. Generate image URLs for all turf images
+	    List<String> turfImageUrls = new ArrayList<>();
+
+	    for (TurfImage image : turfImages)
+	    {
+	        String imageUrl = ServletUriComponentsBuilder
+	                .fromCurrentContextPath()
+	                .path("/api/owner/turfs/images/")
+	                .path(String.valueOf(image.getId()))
+	                .toUriString();
+
+	        turfImageUrls.add(imageUrl);
+	    }
+
+	    // 4. Find all sports belonging to selected turf
+	    List<TurfSport> turfSports =
+	            turfSportRepository.findByTurf_IdOrderByIdAsc(turfId);
+
+	    // 5. Generate sport details and their image URLs
+	    List<TurfSportDetailsResponse> sportResponses = new ArrayList<>();
+
+	    for (TurfSport sport : turfSports)
+	    {
+	        String sportImageUrl = ServletUriComponentsBuilder
+	                .fromCurrentContextPath()
+	                .path("/api/owner/turfs/sports/images/")
+	                .path(String.valueOf(sport.getId()))
+	                .toUriString();
+
+	        TurfSportDetailsResponse sportResponse =
+	                new TurfSportDetailsResponse(
+	                        sport.getSportName(),
+	                        sport.getPrice(),
+	                        sportImageUrl
+	                );
+
+	        sportResponses.add(sportResponse);
+	    }
+
+	    // 6. Create and return complete turf details response
+	    return new TurfDetailsResponse(
+	            turf.getTurfName(),
+	            turf.getLocation(),
+	            turf.getAddress(),
+	            turf.getTiming(),
+	            turfImageUrls,
+	            sportResponses
+	    );
+	}
+//====================================================================================//
+//========================== 5. GET SPORT IMAGE =========================================//
+//====================================================================================//
+
+	@Override
+	public byte[] getSportImage(Long sportId)
+	{
+	    // 1. Find sport using sport ID
+	    TurfSport sport = turfSportRepository.findById(sportId)
+	            .orElseThrow(() ->
+	                    new EntityNotFoundException("Sport not found"));
+
+	    // 2. Return sport image
+	    return sport.getPhoto();
+	}
 }

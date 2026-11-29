@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.turfx.owner.turf.dto.AddTurfRequest;
 import com.turfx.owner.turf.dto.OwnerTurfResponse;
+import com.turfx.owner.turf.dto.TurfDetailsResponse;
 import com.turfx.owner.turf.service.ITurfService;
 
 import jakarta.validation.Valid;
@@ -34,8 +35,11 @@ public class TurfController
         this.turfService = turfService;
      
     }
-   
-
+    
+//====================================================================================//
+//================================ 1. ADD TURF =======================================//
+//====================================================================================//  
+  
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> addTurf(
     		
@@ -92,7 +96,9 @@ public class TurfController
                 .body("Turf added successfully");
     }
     
-//=========================================================================================================================//
+//====================================================================================//
+//============================= 2. VIEW ALL OWNER TURFS ==============================//
+//====================================================================================//
     
     @GetMapping("/view")
     public ResponseEntity<List<OwnerTurfResponse>> getOwnerTurfs(
@@ -104,8 +110,10 @@ public class TurfController
         return ResponseEntity.ok(turfs);
     }
    
-//===========================================================================================================================//
-    
+//====================================================================================//
+//=============================== 3. GET TURF IMAGE ==================================//
+//====================================================================================//
+ 
     @GetMapping(
             value = "/images/{imageId}",
             produces = MediaType.IMAGE_JPEG_VALUE
@@ -119,4 +127,41 @@ public class TurfController
                 .contentType(MediaType.IMAGE_JPEG)
                 .body(image);
     }
+//====================================================================================//
+//=============================== 4. GET TURF DETAILS ================================//
+//====================================================================================//
+
+  @GetMapping("/details/{turfId}")
+  public ResponseEntity<TurfDetailsResponse> getTurfDetails(
+          @RequestParam Long ownerId,
+          @PathVariable Long turfId)
+  {
+      // 1. Retrieve details of the selected turf belonging to the owner
+      TurfDetailsResponse response =
+              turfService.getTurfDetails(ownerId, turfId);
+
+      // 2. Return turf details with HTTP 200 OK
+      return ResponseEntity.ok(response);
+  }
+
+//====================================================================================//
+//=============================== 5. GET SPORT IMAGE =================================//
+//====================================================================================//
+
+@GetMapping(
+        value = "/sports/images/{sportId}",
+        produces = MediaType.IMAGE_JPEG_VALUE
+)
+public ResponseEntity<byte[]> getSportImage(
+        @PathVariable Long sportId)
+{
+    // 1. Retrieve sport image using sport ID
+    byte[] image = turfService.getSportImage(sportId);
+
+    // 2. Return sport image bytes with HTTP 200 OK
+    return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_JPEG)
+            .body(image);
+}
+  
 }
